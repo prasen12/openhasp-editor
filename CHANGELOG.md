@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-05
+
+### Fixed
+
+- Sliders and other range widgets bound to a `light`, `fan`, or `cover` entity no longer break
+  in Home Assistant when the entity is off or unavailable. The generated template now treats a
+  missing brightness, percentage, or position as `0`; before, it threw an error because Home
+  Assistant reports `None` for that value. Light brightness is also rounded to the nearest
+  whole percent instead of being truncated.
+
 ## [0.1.5] - 2026-08-22
 
 ### Added
@@ -41,6 +51,7 @@ Initial release.
 - Custom icon font and LittleFS image root settings so the canvas renders device
   glyphs and LVGL `.bin` images.
 
-[Unreleased]: https://github.com/prasen12/openhasp-editor/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/prasen12/openhasp-editor/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/prasen12/openhasp-editor/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/prasen12/openhasp-editor/compare/v0.1.4...v0.1.5
 [0.1.0]: https://github.com/prasen12/openhasp-editor/releases/tag/v0.1.0
