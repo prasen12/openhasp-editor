@@ -276,14 +276,14 @@ That single binding generates both directions:
 
 1. Drop a **Slider** and set its **Min**/**Max** to `0` and `100`.
 2. **Display** → `light.living_room`. Because a slider is a range widget, the editor derives
-   brightness rather than on/off: `((state_attr("light.living_room","brightness") | default(0)) * 100 // 255)`.
+   brightness rather than on/off: `((state_attr("light.living_room","brightness") or 0) * 100 / 255) | round(0) | int`.
 3. **Action entities** → `light.living_room`, then **Action** → **Set brightness (drag)**. It fires
    on openHASP's `changed` event and sends the slider value as `brightness_pct`.
 
 ```yaml
   - obj: "p1b4"  # Brightness
     properties:
-      "val": '{{ ((state_attr("light.living_room", "brightness") | default(0)) * 100 // 255) }}'
+      "val": '{{ ((state_attr("light.living_room", "brightness") or 0) * 100 / 255) | round(0) | int }}'
     event:
       "changed":
         - service: light.turn_on

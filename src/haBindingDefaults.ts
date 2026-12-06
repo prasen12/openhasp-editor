@@ -73,10 +73,12 @@ export function getAutoStateTemplate(widgetType: string, entityId: string, prope
   if (property === 'text') return `states("${entityId}")`;
 
   // A numeric reading the entity actually publishes always wins over an on/off reading.
+  // `or 0`, not `default(0)`: state_attr() returns None (not undefined) when the entity is off or
+  // unavailable, and default() only replaces undefined — None * 100 and None | int both throw in HA.
   if (widgetKind(widgetType) === 'range') {
-    if (domain === 'light') return `((state_attr("${entityId}", "brightness") | default(0)) * 100 // 255)`;
-    if (domain === 'fan') return `state_attr("${entityId}", "percentage") | default(0) | int`;
-    if (domain === 'cover') return `state_attr("${entityId}", "current_position") | default(0) | int`;
+    if (domain === 'light') return `((state_attr("${entityId}", "brightness") or 0) * 100 / 255) | round(0) | int`;
+    if (domain === 'fan') return `(state_attr("${entityId}", "percentage") or 0) | int`;
+    if (domain === 'cover') return `(state_attr("${entityId}", "current_position") or 0) | int`;
     if (domain === 'number' || domain === 'input_number') return `states("${entityId}") | float(0)`;
   }
 
