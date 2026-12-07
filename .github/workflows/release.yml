@@ -41,6 +41,32 @@ jobs:
           files: '*.vsix'
           generate_release_notes: true
 
+  publish:
+      name: Publish to Marketplace
+      # Only after the VSIX build succeeds, and only for a pushed v* tag (never a manual dispatch).
+      needs: build
+      if: startsWith(github.ref, 'refs/tags/v')
+      runs-on: ubuntu-latest
+      permissions:
+        contents: read
+        id-token: write # Required for Marketplace Trusted Publishing
+
+      steps:
+        - name: Checkout repository
+          uses: actions/checkout@v4
+
+        - name: Setup Node.js
+          uses: actions/setup-node@v4
+          with:
+            node-version: 22
+
+        - name: Install dependencies
+          run: npm ci
+
+        - name: Publish to VS Code Marketplace
+          # Same flags as `publish:vsix` in package.json: the marketplace page must show
+          # docs/EXTENSION_README.md, not the contributor README.md.
+          run: npx @vscode/vsce publish --oidc --no-dependencies --readme-path docs/EXTENSION_README.md
   # Marketplace publishing is not enabled yet. To turn it on:
   #   1. Set a publisher ID you own in package.json (see RELEASING.md).
   #   2. Add an Azure DevOps PAT with Marketplace->Manage scope as the VSCE_PAT secret.
